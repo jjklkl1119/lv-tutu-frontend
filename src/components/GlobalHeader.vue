@@ -17,21 +17,45 @@
           @click="doMenuClick"
         />
       </a-col>
-      <a-col flex="150px">
+      <a-col flex="200px">
         <div class="user-login-status">
-          <a-button type="primary" href="/user/login"> 登录 </a-button>
+          <div v-if="loginUserStore.loginUser.id">
+            <a-dropdown>
+              <ASpace>
+                <a-avatar :src="loginUserStore.loginUser.userAvatar" />
+                {{ loginUserStore.loginUser.userName ?? '无名' }}
+              </ASpace>
+              <template #overlay>
+                <a-menu>
+                  <a-menu-item @click="doLogout">
+                    <LogoutOutlined />
+                    退出登录
+                  </a-menu-item>
+                </a-menu>
+              </template>
+            </a-dropdown>
+          </div>
+          <div v-else>
+            <router-link to="/user/login">
+              <a-button type="primary">登录</a-button>
+            </router-link>
+          </div>
         </div>
       </a-col>
     </a-row>
   </div>
 </template>
 <script lang="ts" setup>
-import { h, ref } from 'vue'
+import { computed, h, ref } from 'vue'
 import { AppstoreOutlined, HomeOutlined } from '@ant-design/icons-vue'
-import type { MenuProps } from 'ant-design-vue'
+import { type MenuProps, message } from 'ant-design-vue'
 import router from '@/router'
+import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
+import { userLogout } from '@/api/userController.ts'
 const current = ref<string[]>([])
-const items = ref<MenuProps['items']>([
+const loginUserStore = useLoginUserStore()
+
+const originItems = ([
   {
     key: '/',
     icon: () => h(HomeOutlined),
@@ -45,11 +69,25 @@ const items = ref<MenuProps['items']>([
     title: '关于',
   },
   {
-    key: 'alipay',
-    label: h('a', { href: 'https://antdv.com', target: '_blank' }, 'Navigation Four - Link'),
-    title: 'Navigation Four - Link',
+    key: '/admin/manager',
+    label: '用户管理',
+    title: '用户管理',
   },
 ])
+
+const filterMenus = (menus = [] as MenuProps['items']) => {
+  return menus?.filter((menu) => {
+    if (menu?.key?.startsWith('/admin')){
+      const loginUser = loginUserStore.loginUser;
+      if(!loginUser || loginUser.userRole !== 'admin'){
+        return false;
+      }
+    }
+    return true;
+  });
+}
+
+const items = computed(() => filterMenus(originItems))
 
 const doMenuClick = ({ key }) => {
   router.push({
@@ -60,6 +98,19 @@ const doMenuClick = ({ key }) => {
 router.afterEach((to) => {
   current.value = [to.path]
 })
+
+// 用户注销
+const doLogout = async () => {
+  const res = await userLogout()
+  console.log(res)
+  if (res.data.code === 20000) {
+    loginUserStore.clearLoginUser();
+    message.success('退出登录成功')
+    await router.push('/user/login')
+  } else {
+    message.error('退出登录失败，' + res.data.message)
+  }
+}
 </script>
 
 <style scoped>
@@ -69,11 +120,29 @@ router.afterEach((to) => {
 }
 #globalHeader .title-bar .logo {
   height: 50px;
+  border-radius: 12px;
+  object-fit: cover;
 }
 #globalHeader .title-bar .title {
   margin-left: 10px;
-  font-size: 20px;
-  color: black;
-  font-weight: bold;
+  font-size: 22px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: 2px;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+#globalHeader .user-login-status .ant-space {
+  font-size: 16px;
+  color: #333;
+}
+
+#globalHeader .user-login-status .ant-avatar {
+  width: 40px;
+  height: 40px;
+  margin-right: 8px;
 }
 </style>

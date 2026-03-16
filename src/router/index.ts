@@ -7,7 +7,7 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: () => import('@/views/HomeView.vue')
+      component: () => import('@/views/HomeView.vue'),
     },
     {
       path: '/about',
@@ -15,8 +15,23 @@ const router = createRouter({
       // route level code-splitting
       // this generates a separate chunk (About.[hash].js) for this route
       // which is lazy-loaded when the route is visited.
-      component: () => import('@/views/AboutView.vue')
-    }
+      component: () => import('@/views/AboutView.vue'),
+    },
+    {
+      path: '/user/login',
+      name: '用户登录',
+      component: () => import('@/pages/user/UserLoginPage.vue'),
+    },
+    {
+      path: '/user/register',
+      name: '用户注册',
+      component: () => import('@/pages/user/UserRegisterPage.vue'),
+    },
+    {
+      path: '/admin/manager',
+      name: '用户管理',
+      component: () => import('@/pages/admin/UserManagerPage.vue'),
+    },
   ],
 })
 

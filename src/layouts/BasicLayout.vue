@@ -25,9 +25,9 @@ import GlobalHeader from '@/components/GlobalHeader.vue'
 }
 
 #basicLayout .content {
-  padding: 20px;
   background: linear-gradient(to right, #fefefe, #fff);
-  margin-bottom: 30px;
+  min-height: calc(100vh - 140px);
+  padding: 20px 20px 30px;
 }
 #basicLayout .footer {
   text-align: center;

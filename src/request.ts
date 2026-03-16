@@ -24,8 +24,16 @@ axios.interceptors.response.use(function (response) {
   // 2xx 范围内的状态码都会触发该函数。
   // 对响应数据做点什么
   const {data}  =response;
-  if(data.code === 40100){
-    message.warning("请先登录");
+  // 未登录
+  if (data.code === 40100) {
+    // 不是获取用户信息的请求，并且用户目前不是已经在用户登录页面，则跳转到登录页面
+    if (
+      !response.request.responseURL.includes('user/get/login') &&
+      !window.location.pathname.includes('/user/login')
+    ) {
+      message.warning('请先登录')
+      window.location.href = `/user/login?redirect=${window.location.href}`
+    }
   }
   return response;
 }, function (error) {
