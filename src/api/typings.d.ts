@@ -20,6 +20,20 @@ declare namespace API {
     description?: string
   }
 
+  type BaseResponsePagePicture = {
+    code?: number
+    data?: PagePicture
+    message?: string
+    description?: string
+  }
+
+  type BaseResponsePagePictureVO = {
+    code?: number
+    data?: PagePictureVO
+    message?: string
+    description?: string
+  }
+
   type BaseResponsePageUserVO = {
     code?: number
     data?: PageUserVO
@@ -27,8 +41,44 @@ declare namespace API {
     description?: string
   }
 
+  type BaseResponsePicture = {
+    code?: number
+    data?: Picture
+    message?: string
+    description?: string
+  }
+
+  type BaseResponsePictureTagAndCategory = {
+    code?: number
+    data?: PictureTagAndCategory
+    message?: string
+    description?: string
+  }
+
+  type BaseResponsePictureVO = {
+    code?: number
+    data?: PictureVO
+    message?: string
+    description?: string
+  }
+
+  type BaseResponseString = {
+    code?: number
+    data?: string
+    message?: string
+    description?: string
+  }
+
   type DeleteRequest = {
     id?: number
+  }
+
+  type getPictureByIdParams = {
+    id: number
+  }
+
+  type getPictureVOByIdParams = {
+    id: number
   }
 
   type LoginUserVO = {
@@ -47,6 +97,34 @@ declare namespace API {
     asc?: boolean
   }
 
+  type PagePicture = {
+    records?: Picture[]
+    total?: number
+    size?: number
+    current?: number
+    orders?: OrderItem[]
+    optimizeCountSql?: PagePicture
+    searchCount?: PagePicture
+    optimizeJoinOfCountSql?: boolean
+    maxLimit?: number
+    countId?: string
+    pages?: number
+  }
+
+  type PagePictureVO = {
+    records?: PictureVO[]
+    total?: number
+    size?: number
+    current?: number
+    orders?: OrderItem[]
+    optimizeCountSql?: PagePictureVO
+    searchCount?: PagePictureVO
+    optimizeJoinOfCountSql?: boolean
+    maxLimit?: number
+    countId?: string
+    pages?: number
+  }
+
   type PageUserVO = {
     records?: UserVO[]
     total?: number
@@ -59,6 +137,95 @@ declare namespace API {
     maxLimit?: number
     countId?: string
     pages?: number
+  }
+
+  type Picture = {
+    id?: number
+    url?: string
+    name?: string
+    introduction?: string
+    category?: string
+    tags?: string
+    picSize?: number
+    picWidth?: number
+    picHeight?: number
+    picScale?: number
+    picFormat?: string
+    userId?: number
+    createTime?: string
+    editTime?: string
+    updateTime?: string
+    isDelete?: number
+  }
+
+  type PictureEditDTO = {
+    id?: number
+    name?: string
+    introduction?: string
+    category?: string
+    tags?: string[]
+  }
+
+  type PictureQueryDTO = {
+    pageNum?: number
+    pageSize?: number
+    sortField?: string
+    sortOrder?: string
+    id?: number
+    name?: string
+    introduction?: string
+    category?: string
+    tags?: string[]
+    picSize?: number
+    picWidth?: number
+    picHeight?: number
+    picScale?: number
+    picFormat?: string
+    userId?: number
+    searchText?: string
+  }
+
+  type PictureTagAndCategory = {
+    tags?: string[]
+    categories?: string[]
+  }
+
+  type PictureUpdateDTO = {
+    id?: number
+    name?: string
+    introduction?: string
+    category?: string
+    tags?: string[]
+  }
+
+  type PictureUploadDTO = {
+    id?: number
+  }
+
+  type PictureVO = {
+    id?: number
+    url?: string
+    name?: string
+    introduction?: string
+    tags?: string[]
+    category?: string
+    picSize?: number
+    picWidth?: number
+    picHeight?: number
+    picScale?: number
+    picFormat?: string
+    userId?: number
+    createTime?: string
+    editTime?: string
+    user?: UserVO
+  }
+
+  type testDownloadFileParams = {
+    filepath: string
+  }
+
+  type uploadPictureParams = {
+    pictureUploadDTO: PictureUploadDTO
   }
 
   type UserAddDTO = {
@@ -109,7 +276,7 @@ declare namespace API {
     userAvatar?: string
     userProfile?: string
     userRole?: string
-    editTime?: Date
-    createTime?: Date
+    editTime?: string
+    createTime?: string
   }
 }

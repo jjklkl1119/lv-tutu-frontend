@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import { getLoginUser } from '@/api/userController.ts'
+import { message } from 'ant-design-vue'
 
 export const useLoginUserStore = defineStore(
   'loginUser',
@@ -26,17 +27,16 @@ export const useLoginUserStore = defineStore(
     function clearLoginUser() {
       loginUser.value = {
         userName: '未登录',
-      };
-      localStorage.removeItem('loginUser');
+      }
+      localStorage.removeItem('loginUser')
     }
 
-    return { loginUser, setLoginUser, fetchLoginUser, clearLoginUser}
+    return { loginUser, setLoginUser, fetchLoginUser, clearLoginUser }
   },
   {
     persist: {
       key: 'loginUser',
       storage: localStorage,
-      paths: ['loginUser'],
     },
   },
 )

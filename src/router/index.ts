@@ -7,7 +7,7 @@ const router = createRouter({
     {
       path: '/',
       name: 'home',
-      component: () => import('@/views/HomeView.vue'),
+      component: () => import('@/pages/HomePage.vue'),
     },
     {
       path: '/about',
@@ -28,9 +28,30 @@ const router = createRouter({
       component: () => import('@/pages/user/UserRegisterPage.vue'),
     },
     {
-      path: '/admin/manager',
+      path: '/admin/user/manager',
       name: '用户管理',
-      component: () => import('@/pages/admin/UserManagerPage.vue'),
+      component: () => import('@/pages/admin/ManagerUserPage.vue'),
+    },
+    {
+      path: '/admin/picture/upload',
+      name: '上传图片',
+      component: () => import('@/pages/picture/UploadPicturePage.vue'),
+    },
+    {
+      path: '/picture/edit',
+      name: '修改图片',
+      component: () => import('@/pages/picture/EditPicturePage.vue'),
+    },
+    {
+      path: '/admin/picture/manager',
+      name: '管理图片',
+      component: () => import('@/pages/admin/ManagerPicturePage.vue'),
+    },
+    {
+      path: '/picture/detail/:id',
+      name: '图片详情',
+      component: () => import('@/pages/picture/PictureDetailPage.vue'),
+      props: true,
     },
   ],
 })

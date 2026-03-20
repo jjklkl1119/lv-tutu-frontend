@@ -47,7 +47,7 @@
 </template>
 <script lang="ts" setup>
 import { computed, h, ref } from 'vue'
-import { AppstoreOutlined, HomeOutlined } from '@ant-design/icons-vue'
+import { AppstoreOutlined, HomeOutlined, LogoutOutlined } from '@ant-design/icons-vue'
 import { type MenuProps, message } from 'ant-design-vue'
 import router from '@/router'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
@@ -55,7 +55,7 @@ import { userLogout } from '@/api/userController.ts'
 const current = ref<string[]>([])
 const loginUserStore = useLoginUserStore()
 
-const originItems = ([
+const originItems = [
   {
     key: '/',
     icon: () => h(HomeOutlined),
@@ -63,33 +63,37 @@ const originItems = ([
     title: '主页',
   },
   {
-    key: '/about',
-    icon: () => h(AppstoreOutlined),
-    label: '关于',
-    title: '关于',
+    key: '/admin/picture/upload',
+    label: '图片上传',
+    title: '图片上传',
   },
   {
-    key: '/admin/manager',
+    key: '/admin/user/manager',
     label: '用户管理',
     title: '用户管理',
   },
-])
+  {
+    key: '/admin/picture/manager',
+    label: '图片管理',
+    title: '图片管理',
+  },
+]
 
 const filterMenus = (menus = [] as MenuProps['items']) => {
   return menus?.filter((menu) => {
-    if (menu?.key?.startsWith('/admin')){
-      const loginUser = loginUserStore.loginUser;
-      if(!loginUser || loginUser.userRole !== 'admin'){
-        return false;
+    if (String(menu?.key)?.startsWith('/admin')) {
+      const loginUser = loginUserStore.loginUser
+      if (!loginUser || loginUser.userRole !== 'admin') {
+        return false
       }
     }
-    return true;
-  });
+    return true
+  })
 }
 
 const items = computed(() => filterMenus(originItems))
 
-const doMenuClick = ({ key }) => {
+const doMenuClick = ({ key }: { key: string }) => {
   router.push({
     path: key,
   })
@@ -104,7 +108,7 @@ const doLogout = async () => {
   const res = await userLogout()
   console.log(res)
   if (res.data.code === 20000) {
-    loginUserStore.clearLoginUser();
+    loginUserStore.clearLoginUser()
     message.success('退出登录成功')
     await router.push('/user/login')
   } else {

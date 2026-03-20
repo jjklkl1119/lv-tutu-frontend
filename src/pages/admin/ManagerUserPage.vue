@@ -62,7 +62,7 @@ const fetchData = async () => {
   })
   if (res.data.code === 20000 && res.data.data) {
     dataList.value = res.data.data.records ?? []
-    total.value = res.data.data.total ?? 0
+    total.value = Number(res.data.data.total ?? 0)
   } else {
     message.error('获取数据失败，' + res.data.message)
   }
@@ -116,7 +116,7 @@ const doDelete = async (id: string) => {
 
 <template>
   <div id="UserManagerPage">
-    <a-form layout="inline" :model="searchParams" @finish="doSearch">
+    <a-form layout="inline" :model="searchParams" @finish="doSearch" class="search-form">
       <a-form-item label="账号">
         <a-input v-model:value="searchParams.userAccount" placeholder="输入账号" allow-clear />
       </a-form-item>
@@ -169,4 +169,8 @@ const doDelete = async (id: string) => {
   </div>
 </template>
 
-<style scoped></style>
+<style scoped>
+.search-form {
+  margin-bottom: 16px;
+}
+</style>
