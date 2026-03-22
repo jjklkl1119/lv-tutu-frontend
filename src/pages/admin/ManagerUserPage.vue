@@ -63,7 +63,7 @@ const fetchData = async () => {
   if (res.data.code === 20000 && res.data.data) {
     dataList.value = res.data.data.records ?? []
     total.value = Number(res.data.data.total ?? 0)
-  } else {
+  } else if (res.data.code !== 20000 && res.data.code !== 40100) {
     message.error('获取数据失败，' + res.data.message)
   }
 }

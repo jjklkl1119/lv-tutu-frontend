@@ -21,6 +21,7 @@ const handleSubmit = async (values: any) => {
   // 登录成功，把登录态保存到全局状态中
   if (res.data.code === 20000 && res.data.data) {
     message.success('登录成功')
+    loginUserStore.setLoginUser(res.data.data);
     await router.push({
       path: '/',
       replace: true,

@@ -18,6 +18,9 @@ export const useLoginUserStore = defineStore(
       if (res.data.code === 20000 && res.data.data) {
         loginUser.value = res.data.data
       }
+      else if(res.data.code === 40100){
+        clearLoginUser();
+      }
     }
 
     function setLoginUser(newLoginUser: API.LoginUserVO) {

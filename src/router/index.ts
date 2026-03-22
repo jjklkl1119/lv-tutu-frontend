@@ -33,7 +33,7 @@ const router = createRouter({
       component: () => import('@/pages/admin/ManagerUserPage.vue'),
     },
     {
-      path: '/admin/picture/upload',
+      path: '/picture/upload',
       name: '上传图片',
       component: () => import('@/pages/picture/UploadPicturePage.vue'),
     },

@@ -2,7 +2,7 @@ import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
 import { message } from 'ant-design-vue'
 import router from '@/router'
 
-let isFirstLogin = true;
+let isFirstLogin = true
 /**
  * 全局权限校验
  */
@@ -10,11 +10,8 @@ router.beforeEach(async (to, from) => {
   const loginUserStore = useLoginUserStore()
   let loginUser = loginUserStore.loginUser
   // 确保页面刷新，首次加载时，能够等后端返回用户信息后再校验权限
-  if (isFirstLogin || !loginUser.id){
-    await loginUserStore.fetchLoginUser()
-    loginUser = loginUserStore.loginUser
-    isFirstLogin = false
-  }
+  await loginUserStore.fetchLoginUser()
+  loginUser = loginUserStore.loginUser
   const toUrl = to.fullPath
   // 可以自定义权限校验规则
   if (toUrl.startsWith('/admin')) {
@@ -23,5 +20,5 @@ router.beforeEach(async (to, from) => {
       return `/user/login?redirect=${to.fullPath}`
     }
   }
-  return true;
+  return true
 })

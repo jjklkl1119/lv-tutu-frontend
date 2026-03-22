@@ -1,0 +1,41 @@
+/** 此处后端没有提供注释 POST /picture/upload */
+export async function uploadPicture(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.uploadPictureParams,
+  body: {},
+  file?: File,
+  options?: { [key: string]: any }
+) {
+  const formData = new FormData()
+
+  if (file) {
+    formData.append('file', file)
+  }
+
+  // 只有当 pictureUploadDTO 存在且 id 有值时才传递 id
+  if (params?.pictureUploadDTO?.id) {
+    formData.append('id', String(params.pictureUploadDTO.id))
+  }
+
+  Object.keys(body).forEach((ele) => {
+    const item = (body as any)[ele]
+
+    if (item !== undefined && item !== null) {
+      if (typeof item === 'object' && !(item instanceof File)) {
+        if (item instanceof Array) {
+          item.forEach((f) => formData.append(ele, f || ''))
+        } else {
+          formData.append(ele, new Blob([JSON.stringify(item)], { type: 'application/json' }))
+        }
+      } else {
+        formData.append(ele, item)
+      }
+    }
+  })
+
+  return request<API.BaseResponsePictureVO>('/picture/upload', {
+    method: 'POST',
+    data: formData,
+    ...(options || {}),
+  })
+}

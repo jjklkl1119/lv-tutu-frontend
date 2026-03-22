@@ -63,7 +63,7 @@ const originItems = [
     title: '主页',
   },
   {
-    key: '/admin/picture/upload',
+    key: '/picture/upload',
     label: '图片上传',
     title: '图片上传',
   },

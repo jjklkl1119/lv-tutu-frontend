@@ -156,6 +156,10 @@ declare namespace API {
     editTime?: string
     updateTime?: string
     isDelete?: number
+    reviewStatus?: number
+    reviewMessage?: string
+    reviewerId?: number
+    reviewTime?: string
   }
 
   type PictureEditDTO = {
@@ -183,6 +187,15 @@ declare namespace API {
     picFormat?: string
     userId?: number
     searchText?: string
+    reviewStatus?: number
+    reviewMessage?: string
+    reviewerId?: number
+  }
+
+  type PictureReviewDTO = {
+    id?: number
+    reviewStatus?: number
+    reviewMessage?: string
   }
 
   type PictureTagAndCategory = {
@@ -200,6 +213,7 @@ declare namespace API {
 
   type PictureUploadDTO = {
     id?: number
+    fileUrl?: string
   }
 
   type PictureVO = {
