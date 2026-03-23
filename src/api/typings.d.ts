@@ -6,6 +6,13 @@ declare namespace API {
     description?: string
   }
 
+  type BaseResponseInteger = {
+    code?: number
+    data?: number
+    message?: string
+    description?: string
+  }
+
   type BaseResponseLoginUserVO = {
     code?: number
     data?: LoginUserVO
@@ -211,9 +218,19 @@ declare namespace API {
     tags?: string[]
   }
 
+  type PictureUploadByBatchDTO = {
+    searchText?: string
+    count?: number
+    picName?: string
+    introduction?: string
+    category?: string
+    tags?: string[]
+  }
+
   type PictureUploadDTO = {
     id?: number
     fileUrl?: string
+    picName?: string
   }
 
   type PictureVO = {

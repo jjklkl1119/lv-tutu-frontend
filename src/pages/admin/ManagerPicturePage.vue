@@ -157,7 +157,10 @@ const handleReview = async (record: API.Picture, reviewStatus: number) => {
   <div id="ManagerPicturePage">
     <a-flex justify="space-between">
       <h2>图片管理</h2>
-      <a-button type="primary" href="/admin/picture/upload">+ 创建图片</a-button>
+      <a-space>
+        <a-button type="primary" href="/picture/upload">+ 创建图片</a-button>
+        <a-button type="primary" href="/picture/upload/batch" ghost>+ 批量创建图片</a-button>
+      </a-space>
     </a-flex>
     <a-divider style="height: 2px; background-color: #7cb305" />
     <a-form layout="inline" :model="searchParams" @finish="doSearch" class="search-form">

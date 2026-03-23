@@ -160,7 +160,8 @@ onMounted(() => {
                     v-if="(picture.tags || []).length > 0"
                     :title="(picture.tags || []).join('、')"
                     placement="bottom"
-                    color="#87d068"
+                    color="#fafafa"
+                    :overlayInnerStyle="{ color: '#333333' }"
                   >
                     <a-tag v-for="tag in picture.tags.slice(0, 2)" :key="tag">
                       {{ tag }}

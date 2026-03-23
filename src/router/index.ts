@@ -38,6 +38,11 @@ const router = createRouter({
       component: () => import('@/pages/picture/UploadPicturePage.vue'),
     },
     {
+      path: '/picture/upload/batch',
+      name: '批量创建图片',
+      component: () => import('@/pages/picture/UploadPictureByBatchPage.vue'),
+    },
+    {
       path: '/picture/edit',
       name: '修改图片',
       component: () => import('@/pages/picture/EditPicturePage.vue'),

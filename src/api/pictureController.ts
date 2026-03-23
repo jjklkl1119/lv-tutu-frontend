@@ -157,6 +157,21 @@ export async function uploadPicture(
   })
 }
 
+/** 此处后端没有提供注释 POST /picture/upload/batch */
+export async function uploadPictureByBatch(
+  body: API.PictureUploadByBatchDTO,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseInteger>('/picture/upload/batch', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /picture/upload/url */
 export async function uploadPictureByUrl(
   body: API.PictureUploadDTO,
