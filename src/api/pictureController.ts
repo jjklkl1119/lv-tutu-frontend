@@ -14,6 +14,14 @@ export async function deletePicture(body: API.DeleteRequest, options?: { [key: s
   })
 }
 
+/** 此处后端没有提供注释 GET /picture/delete/cache */
+export async function deletePictureVoPageCache(options?: { [key: string]: any }) {
+  return request<API.BaseResponseBoolean>('/picture/delete/cache', {
+    method: 'GET',
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /picture/edit */
 export async function editPicture(body: API.PictureEditDTO, options?: { [key: string]: any }) {
   return request<API.BaseResponseBoolean>('/picture/edit', {

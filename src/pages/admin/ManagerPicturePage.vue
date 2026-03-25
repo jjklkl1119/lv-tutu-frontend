@@ -4,7 +4,12 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { deleteUser, queryUsersByPage } from '@/api/userController.ts'
 import dayjs from 'dayjs'
-import { deletePicture, getPicturePage, reviewPicture } from '@/api/pictureController.ts'
+import {
+  deletePicture,
+  deletePictureVoPageCache,
+  getPicturePage,
+  reviewPicture,
+} from '@/api/pictureController.ts'
 import {
   PIC_REVIEW_STATUS_ENUM,
   PIC_REVIEW_STATUS_MAP,
@@ -151,6 +156,15 @@ const handleReview = async (record: API.Picture, reviewStatus: number) => {
     message.error('审核操作失败，' + res.data.message)
   }
 }
+
+const doDeleteCache = async () => {
+  const res = await deletePictureVoPageCache()
+  if (res.data.code === 20000) {
+    message.success('删除缓存成功')
+  } else {
+    message.error('删除缓存失败' + res.data.message)
+  }
+}
 </script>
 
 <template>
@@ -160,6 +174,7 @@ const handleReview = async (record: API.Picture, reviewStatus: number) => {
       <a-space>
         <a-button type="primary" href="/picture/upload">+ 创建图片</a-button>
         <a-button type="primary" href="/picture/upload/batch" ghost>+ 批量创建图片</a-button>
+        <a-button danger @click="doDeleteCache">删除图片缓存</a-button>
       </a-space>
     </a-flex>
     <a-divider style="height: 2px; background-color: #7cb305" />
@@ -259,9 +274,7 @@ const handleReview = async (record: API.Picture, reviewStatus: number) => {
             >
               拒绝
             </a-button>
-            <a-button type="link" :href="`/add_picture?id=${record.id}`" target="_blank"
-              >编辑
-            </a-button>
+            <a-button type="link" :href="`/picture/edit?id=${record.id}`">编辑</a-button>
             <a-button type="link" danger @click="doDelete(record.id)">删除</a-button>
           </a-space>
         </template>

@@ -77,7 +77,7 @@ onMounted(() => {
         <a-card title="图片预览">
           <a-image
             style="max-height: 600px; object-fit: contain; min-height: 500px"
-            :src="picture.url"
+            :src="picture.compressedUrl ?? picture.url"
           />
         </a-card>
       </a-col>

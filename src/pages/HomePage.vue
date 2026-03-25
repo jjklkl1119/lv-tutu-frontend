@@ -28,6 +28,7 @@ const pagination = computed(() => {
     current: searchParams.pageNum ?? 1,
     pageSize: searchParams.pageSize ?? 12,
     total: total.value,
+    showSizeChanger: false,
     // 切换页号时，会修改搜索参数并获取数据
     onChange: (page: number, pageSize: number) => {
       searchParams.pageNum = page
@@ -143,7 +144,7 @@ onMounted(() => {
               <img
                 style="height: 240px; object-fit: cover"
                 :alt="picture.name"
-                :src="picture.url"
+                :src="picture.thumbnailUrl ?? picture.url"
               />
             </template>
             <a-card-meta :title="picture.name">

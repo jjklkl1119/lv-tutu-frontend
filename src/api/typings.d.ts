@@ -167,6 +167,8 @@ declare namespace API {
     reviewMessage?: string
     reviewerId?: number
     reviewTime?: string
+    thumbnailUrl?: string
+    compressedUrl?: string
   }
 
   type PictureEditDTO = {
@@ -230,7 +232,6 @@ declare namespace API {
   type PictureUploadDTO = {
     id?: number
     fileUrl?: string
-    picName?: string
   }
 
   type PictureVO = {
@@ -249,6 +250,8 @@ declare namespace API {
     createTime?: string
     editTime?: string
     user?: UserVO
+    thumbnailUrl?: string
+    compressedUrl?: string
   }
 
   type testDownloadFileParams = {
