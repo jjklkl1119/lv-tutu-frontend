@@ -34,6 +34,21 @@ export async function editPicture(body: API.PictureEditDTO, options?: { [key: st
   })
 }
 
+/** 此处后端没有提供注释 POST /picture/empty */
+export async function deleteAllPictureInSpace(
+  body: API.DeleteRequest,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseBoolean>('/picture/empty', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 GET /picture/get */
 export async function getPictureById(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
@@ -91,6 +106,21 @@ export async function getPictureVoPage(
   })
 }
 
+/** 此处后端没有提供注释 POST /picture/page/vo/cache */
+export async function getPictureVoPageByCache(
+  body: API.PictureQueryDTO,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponsePagePictureVO>('/picture/page/vo/cache', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /picture/review */
 export async function reviewPicture(body: API.PictureReviewDTO, options?: { [key: string]: any }) {
   return request<API.BaseResponseBoolean>('/picture/review', {
@@ -123,13 +153,12 @@ export async function updatePicture(body: API.PictureUpdateDTO, options?: { [key
   })
 }
 
-/** 此处后端没有提供注释 POST /picture/upload */
 export async function uploadPicture(
   // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
-  params: API.uploadPictureParams,
+  params: { id?: number; spaceId?: number },
   body: {},
   file?: File,
-  options?: { [key: string]: any }
+  options?: { [key: string]: any },
 ) {
   const formData = new FormData()
 
@@ -137,9 +166,13 @@ export async function uploadPicture(
     formData.append('file', file)
   }
 
-  // 只有当 pictureUploadDTO 存在且 id 有值时才传递 id
-  if (params?.pictureUploadDTO?.id) {
-    formData.append('id', String(params.pictureUploadDTO.id))
+  // 只有当存在且 id 有值时才传递 id
+  if (params?.id) {
+    formData.append('id', String(params.id))
+  }
+
+  if (params?.spaceId) {
+    formData.append('spaceId', String(params.spaceId))
   }
 
   Object.keys(body).forEach((ele) => {

@@ -56,8 +56,8 @@ const handleUpload = async ({ file }: any) => {
   loading.value = true
   try {
     const params = props.picture?.id
-      ? { pictureUploadDTO: { id: props.picture.id } }
-      : { pictureUploadDTO: {} }
+      ? { id: props.picture.id }
+      : {}
     const res = await uploadPicture(params, {}, file)
     if (res.data.code == 20000 && res.data.data) {
       message.success('上传成功')

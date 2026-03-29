@@ -1,9 +1,9 @@
 <script setup lang="ts">
 // 数据
-import { computed, onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import { getPictureTagAndCategory, getPictureVoPage } from '@/api/pictureController.ts'
-import { useRouter } from 'vue-router'
+import PictureList from '@/components/PictureList.vue'
 
 const dataList = ref<API.PictureVO[]>([])
 const total = ref(0)
@@ -12,31 +12,21 @@ const categoryList = ref<string[]>([])
 const selectedCategory = ref<string>('all')
 const tagList = ref<string[]>([])
 const selectedTagList = ref<string[]>([])
-const router = useRouter()
 
 // 搜索条件
 const searchParams = reactive<API.PictureQueryDTO>({
   pageNum: 1,
-  pageSize: 12,
+  pageSize: 10,
   sortField: 'createTime',
   sortOrder: 'descend',
 })
 
-// 分页参数
-const pagination = computed(() => {
-  return {
-    current: searchParams.pageNum ?? 1,
-    pageSize: searchParams.pageSize ?? 12,
-    total: total.value,
-    showSizeChanger: false,
-    // 切换页号时，会修改搜索参数并获取数据
-    onChange: (page: number, pageSize: number) => {
-      searchParams.pageNum = page
-      searchParams.pageSize = pageSize
-      fetchData()
-    },
-  }
-})
+// 切换页号时，会修改搜索参数并获取数据
+const onPageChange = (page: number, pageSize: number) => {
+  searchParams.pageNum = page
+  searchParams.pageSize = pageSize
+  fetchData()
+}
 
 // 获取数据
 const fetchData = async () => {
@@ -82,13 +72,6 @@ const getTagCategoryOptions = async () => {
   }
 }
 
-// 跳转至图片详情
-const doClickPicture = (picture) => {
-  router.push({
-    path: `/picture/detail/${picture.id}`,
-  })
-}
-
 // 页面加载时请求一次
 onMounted(() => {
   fetchData()
@@ -130,55 +113,15 @@ onMounted(() => {
     <a-divider style="height: 2px; background-color: #7cb305" />
 
     <!-- 图片列表 -->
-    <a-list
-      :grid="{ gutter: 16, xs: 1, sm: 2, md: 3, lg: 4, xl: 5, xxl: 6 }"
-      :data-source="dataList"
-      :pagination="pagination"
-      :loading="loading"
-    >
-      <template #renderItem="{ item: picture }">
-        <a-list-item style="padding: 0">
-          <!-- 单张图片 -->
-          <a-card hoverable @click="doClickPicture(picture)">
-            <template #cover>
-              <img
-                style="height: 240px; object-fit: cover"
-                :alt="picture.name"
-                :src="picture.thumbnailUrl ?? picture.url"
-              />
-            </template>
-            <a-card-meta :title="picture.name">
-              <template #description>
-                <a-flex>
-                  <!-- 分类标签或占位符 -->
-                  <a-tag v-if="picture.category" color="green">
-                    {{ picture.category }}
-                  </a-tag>
-                  <a-tag v-else style="opacity: 0; pointer-events: none"> 占位 </a-tag>
-
-                  <!-- 标签列表或占位符 -->
-                  <a-tooltip
-                    v-if="(picture.tags || []).length > 0"
-                    :title="(picture.tags || []).join('、')"
-                    placement="bottom"
-                    color="#fafafa"
-                    :overlayInnerStyle="{ color: '#333333' }"
-                  >
-                    <a-tag v-for="tag in picture.tags.slice(0, 2)" :key="tag">
-                      {{ tag }}
-                    </a-tag>
-                    <span v-if="(picture.tags || []).length > 2" class="tag-more">
-                      +{{ (picture.tags || []).length - 2 }}
-                    </span>
-                  </a-tooltip>
-                  <a-tag v-else style="opacity: 0; pointer-events: none"> 占位 </a-tag>
-                </a-flex>
-              </template>
-            </a-card-meta>
-          </a-card>
-        </a-list-item>
-      </template>
-    </a-list>
+    <PictureList :dataList="dataList" :loading="loading" />
+    <a-pagination
+      style="text-align: right"
+      v-model:current="searchParams.pageNum"
+      v-model:pageSize="searchParams.pageSize"
+      :total="total"
+      :showSizeChanger="false"
+      @change="onPageChange"
+    />
   </div>
 </template>
 

@@ -116,6 +116,10 @@ const doDelete = async (id: string) => {
 
 <template>
   <div id="UserManagerPage">
+      <a-flex justify="space-between">
+        <h2>用户管理</h2>
+      </a-flex>
+      <a-divider style="height: 2px; background-color: #7cb305" />
     <a-form layout="inline" :model="searchParams" @finish="doSearch" class="search-form">
       <a-form-item label="账号">
         <a-input v-model:value="searchParams.userAccount" placeholder="输入账号" allow-clear />
@@ -145,7 +149,17 @@ const doDelete = async (id: string) => {
 
       <template #bodyCell="{ column, record }">
         <template v-if="column.dataIndex === 'userAvatar'">
-          <a-image :src="record.userAvatar" :width="60" />
+          <a-image
+            v-if="record.userAvatar"
+            :src="record.userAvatar"
+            :width="60"
+            :height="60"
+            style="border-radius: 50%; object-fit: cover"
+          />
+          <div
+            v-else
+            style="width:60px; height:60px; border-radius: 50%; background-color: #ffffff"
+          ></div>
         </template>
         <template v-else-if="column.dataIndex === 'userRole'">
           <div v-if="record.userRole === 'admin'">

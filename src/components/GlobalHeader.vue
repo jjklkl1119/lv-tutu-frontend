@@ -1,4 +1,17 @@
 <template>
+  <div>
+    <a-modal v-model:open="open" title="个人信息" @ok="handleEdit">
+      <a-form>
+        <a-form-item label="用户名">
+          <a-input v-model:value="userInfo.userName" />
+        </a-form-item>
+        <a-form-item label="简介">
+          <a-textarea v-model:value="userInfo.userProfile" />
+        </a-form-item>
+      </a-form>
+    </a-modal>
+  </div>
+
   <div id="globalHeader">
     <a-row :wrap="false">
       <a-col flex="200px">
@@ -27,6 +40,10 @@
               </ASpace>
               <template #overlay>
                 <a-menu>
+                  <a-menu-item @click="doEdit">
+                    <EditOutlined />
+                    编辑个人信息
+                  </a-menu-item>
                   <a-menu-item @click="doLogout">
                     <LogoutOutlined />
                     退出登录
@@ -47,13 +64,14 @@
 </template>
 <script lang="ts" setup>
 import { computed, h, ref } from 'vue'
-import { AppstoreOutlined, HomeOutlined, LogoutOutlined } from '@ant-design/icons-vue'
+import { HomeOutlined, LogoutOutlined, EditOutlined } from '@ant-design/icons-vue'
 import { type MenuProps, message } from 'ant-design-vue'
 import router from '@/router'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
-import { userLogout } from '@/api/userController.ts'
+import { editUser, userLogout } from '@/api/userController.ts'
 const current = ref<string[]>([])
 const loginUserStore = useLoginUserStore()
+const open = ref<boolean>(false)
 
 const originItems = [
   {
@@ -77,7 +95,19 @@ const originItems = [
     label: '图片管理',
     title: '图片管理',
   },
+  {
+    key: '/admin/space/manager',
+    label: '空间管理',
+    title: '空间管理',
+  },
 ]
+
+const userInfo = ref({
+  id: loginUserStore.loginUser.id,
+  userName: loginUserStore.loginUser.userName,
+  avatar: loginUserStore.loginUser.userAvatar,
+  userProfile: loginUserStore.loginUser.userProfile,
+})
 
 const filterMenus = (menus = [] as MenuProps['items']) => {
   return menus?.filter((menu) => {
@@ -103,7 +133,7 @@ router.afterEach((to) => {
   current.value = [to.path]
 })
 
-// 用户注销
+// 用户退出登录
 const doLogout = async () => {
   const res = await userLogout()
   console.log(res)
@@ -114,6 +144,32 @@ const doLogout = async () => {
   } else {
     message.error('退出登录失败，' + res.data.message)
   }
+}
+
+const doEdit = () => {
+  userInfo.value = {
+    id: loginUserStore.loginUser.id,
+    userName: loginUserStore.loginUser.userName,
+    avatar: loginUserStore.loginUser.userAvatar,
+    userProfile: loginUserStore.loginUser.userProfile,
+  }
+  open.value = true
+}
+
+const handleEdit = async () => {
+  const res = await editUser(userInfo.value)
+  if (res.data.code === 20000 && res.data.data) {
+    await loginUserStore.fetchLoginUser()
+    userInfo.value = {
+      id: loginUserStore.loginUser.id,
+      userName: loginUserStore.loginUser.userName,
+      avatar: loginUserStore.loginUser.userAvatar,
+      userProfile: loginUserStore.loginUser.userProfile,
+    }
+  } else {
+    message.error('编辑用户信息失败，' + res.data.message)
+  }
+  open.value = false
 }
 </script>
 

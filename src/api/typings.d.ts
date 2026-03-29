@@ -13,6 +13,13 @@ declare namespace API {
     description?: string
   }
 
+  type BaseResponseListSpaceLevelVO = {
+    code?: number
+    data?: SpaceLevelVO[]
+    message?: string
+    description?: string
+  }
+
   type BaseResponseLoginUserVO = {
     code?: number
     data?: LoginUserVO
@@ -37,6 +44,20 @@ declare namespace API {
   type BaseResponsePagePictureVO = {
     code?: number
     data?: PagePictureVO
+    message?: string
+    description?: string
+  }
+
+  type BaseResponsePageSpace = {
+    code?: number
+    data?: PageSpace
+    message?: string
+    description?: string
+  }
+
+  type BaseResponsePageSpaceVO = {
+    code?: number
+    data?: PageSpaceVO
     message?: string
     description?: string
   }
@@ -69,6 +90,20 @@ declare namespace API {
     description?: string
   }
 
+  type BaseResponseSpace = {
+    code?: number
+    data?: Space
+    message?: string
+    description?: string
+  }
+
+  type BaseResponseSpaceVO = {
+    code?: number
+    data?: SpaceVO
+    message?: string
+    description?: string
+  }
+
   type BaseResponseString = {
     code?: number
     data?: string
@@ -85,6 +120,14 @@ declare namespace API {
   }
 
   type getPictureVOByIdParams = {
+    id: number
+  }
+
+  type getSpaceByIdParams = {
+    id: number
+  }
+
+  type getSpaceVOByIdParams = {
     id: number
   }
 
@@ -132,6 +175,34 @@ declare namespace API {
     pages?: number
   }
 
+  type PageSpace = {
+    records?: Space[]
+    total?: number
+    size?: number
+    current?: number
+    orders?: OrderItem[]
+    optimizeCountSql?: PageSpace
+    searchCount?: PageSpace
+    optimizeJoinOfCountSql?: boolean
+    maxLimit?: number
+    countId?: string
+    pages?: number
+  }
+
+  type PageSpaceVO = {
+    records?: SpaceVO[]
+    total?: number
+    size?: number
+    current?: number
+    orders?: OrderItem[]
+    optimizeCountSql?: PageSpaceVO
+    searchCount?: PageSpaceVO
+    optimizeJoinOfCountSql?: boolean
+    maxLimit?: number
+    countId?: string
+    pages?: number
+  }
+
   type PageUserVO = {
     records?: UserVO[]
     total?: number
@@ -169,6 +240,7 @@ declare namespace API {
     reviewTime?: string
     thumbnailUrl?: string
     compressedUrl?: string
+    spaceId?: number
   }
 
   type PictureEditDTO = {
@@ -199,6 +271,7 @@ declare namespace API {
     reviewStatus?: number
     reviewMessage?: string
     reviewerId?: number
+    spaceId?: number
   }
 
   type PictureReviewDTO = {
@@ -232,6 +305,7 @@ declare namespace API {
   type PictureUploadDTO = {
     id?: number
     fileUrl?: string
+    spaceId?: number
   }
 
   type PictureVO = {
@@ -247,11 +321,78 @@ declare namespace API {
     picScale?: number
     picFormat?: string
     userId?: number
+    spaceId?: number
     createTime?: string
     editTime?: string
     user?: UserVO
     thumbnailUrl?: string
     compressedUrl?: string
+    reviewStatus?: number
+  }
+
+  type Space = {
+    id?: number
+    spaceName?: string
+    spaceLevel?: number
+    maxSize?: number
+    maxCount?: number
+    totalSize?: number
+    totalCount?: number
+    userId?: number
+    createTime?: string
+    editTime?: string
+    updateTime?: string
+    isDelete?: number
+  }
+
+  type SpaceAddDTO = {
+    spaceName?: string
+    spaceLevel?: number
+  }
+
+  type SpaceEditDTO = {
+    id?: number
+    spaceName?: string
+  }
+
+  type SpaceLevelVO = {
+    value?: number
+    text?: string
+    maxCount?: number
+    maxSize?: number
+  }
+
+  type SpaceQueryDTO = {
+    pageNum?: number
+    pageSize?: number
+    sortField?: string
+    sortOrder?: string
+    id?: number
+    spaceName?: string
+    spaceLevel?: number
+    userId?: number
+  }
+
+  type SpaceUpdateDTO = {
+    id?: number
+    spaceName?: string
+    spaceLevel?: number
+    maxSize?: number
+    maxCount?: number
+  }
+
+  type SpaceVO = {
+    id?: number
+    spaceName?: string
+    spaceLevel?: number
+    maxSize?: number
+    maxCount?: number
+    totalSize?: number
+    totalCount?: number
+    userId?: number
+    createTime?: string
+    editTime?: string
+    user?: UserVO
   }
 
   type testDownloadFileParams = {
@@ -259,7 +400,8 @@ declare namespace API {
   }
 
   type uploadPictureParams = {
-    pictureUploadDTO: PictureUploadDTO
+    id?: number
+    spaceId?: number
   }
 
   type UserAddDTO = {
@@ -269,6 +411,13 @@ declare namespace API {
     userAvatar?: string
     userProfile?: string
     userRole?: string
+  }
+
+  type UserEditDTO = {
+    id?: number
+    userName?: string
+    userProfile?: string
+    userAvatar?: string
   }
 
   type UserLoginDTO = {
