@@ -37,8 +37,8 @@ const canEdit = computed(() => {
     return false
   }
   // 仅本人或管理员可编辑
-  const user = picture.value.user || {}
-  return loginUser.id === user.id || loginUser.userRole === 'admin'
+  const userId = picture.value.userId || {}
+  return loginUser.id === userId || loginUser.userRole === 'admin'
 })
 
 // 编辑
@@ -54,6 +54,7 @@ const doDelete = async () => {
   const res = await deletePicture({ id })
   if (res.data.code === 20000) {
     message.success('删除成功')
+    router.back()
   } else {
     message.error('删除失败')
   }
@@ -61,7 +62,7 @@ const doDelete = async () => {
 
 // 处理下载
 const doDownload = () => {
-  downloadImage(picture.value.url,picture.value.name)
+  downloadImage(picture.value.url, picture.value.name)
 }
 
 onMounted(() => {

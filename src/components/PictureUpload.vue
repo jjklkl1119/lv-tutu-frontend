@@ -15,20 +15,25 @@
     </a-upload>
   </div>
 </template>
+
 <script lang="ts" setup>
 import { ref } from 'vue'
 import { PlusOutlined, LoadingOutlined } from '@ant-design/icons-vue'
 import { message } from 'ant-design-vue'
 import type { UploadProps } from 'ant-design-vue'
 import { uploadPicture } from '@/api/pictureController.ts'
-import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
 
 interface Props {
   picture?: API.PictureVO
   onSuccess?: (newPicture: API.PictureVO) => void
+  spaceId?: string | number
 }
 
 const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  uploadSuccess: [picture: API.PictureVO]
+}>()
 
 const loading = ref<boolean>(false)
 
@@ -55,13 +60,15 @@ const beforeUpload = (file: UploadProps['fileList'][number]) => {
 const handleUpload = async ({ file }: any) => {
   loading.value = true
   try {
-    const params = props.picture?.id
-      ? { id: props.picture.id }
-      : {}
+    const params = {
+      ...(props.picture?.id ? { id: props.picture.id } : {}),
+      ...(props.spaceId ? { spaceId: props.spaceId } : {}),
+    }
     const res = await uploadPicture(params, {}, file)
     if (res.data.code == 20000 && res.data.data) {
       message.success('上传成功')
       props.onSuccess?.(res.data.data)
+      emit('uploadSuccess', res.data.data)
     } else if (res.data.code != 20000 && res.data.code != 40100) {
       message.error('图片上传失败:' + res.data.message)
     }

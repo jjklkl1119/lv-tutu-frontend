@@ -64,7 +64,12 @@
 </template>
 <script lang="ts" setup>
 import { computed, h, ref } from 'vue'
-import { HomeOutlined, LogoutOutlined, EditOutlined } from '@ant-design/icons-vue'
+import {
+  HomeOutlined,
+  LogoutOutlined,
+  EditOutlined,
+  CloudUploadOutlined,
+} from '@ant-design/icons-vue'
 import { type MenuProps, message } from 'ant-design-vue'
 import router from '@/router'
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
@@ -82,6 +87,7 @@ const originItems = [
   },
   {
     key: '/picture/upload',
+    icon: () => h(CloudUploadOutlined),
     label: '图片上传',
     title: '图片上传',
   },

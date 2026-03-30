@@ -21,9 +21,15 @@ import { uploadPictureByUrl } from '@/api/pictureController.ts'
 interface Props {
   picture?: API.PictureVO
   onSuccess?: (newPicture: API.PictureVO) => void
+  spaceId?: string | number
 }
 
 const props = defineProps<Props>()
+
+const emit = defineEmits<{
+  uploadSuccess: [picture: API.PictureVO]
+}>()
+
 const loading = ref<boolean>(false)
 const fileUrl = ref<string>()
 
@@ -37,11 +43,15 @@ const handleUpload = async () => {
     if (props.picture) {
       params.id = props.picture.id
     }
+    if (props.spaceId) {
+      params.spaceId = props.spaceId
+    }
     const res = await uploadPictureByUrl(params)
     if (res.data.code === 20000 && res.data.data) {
       message.success('图片上传成功')
       // 将上传成功的图片信息传递给父组件
       props.onSuccess?.(res.data.data)
+      emit('uploadSuccess', res.data.data)
     } else {
       message.error('图片上传失败，' + res.data.message)
     }
