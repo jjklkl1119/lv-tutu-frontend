@@ -188,7 +188,7 @@ const maxSizeMB = computed({
       <h2>空间管理</h2>
     </a-flex>
     <a-divider style="height: 2px; background-color: #7cb305" />
-    <a-form layout="inline" :model="searchParams" @finish="doSearch">
+    <a-form layout="inline" :model="searchParams" @finish="doSearch" class="search-form">
       <a-form-item label="空间名称" name="spaceName">
         <a-input v-model:value="searchParams.spaceName" placeholder="请输入空间名称" allow-clear />
       </a-form-item>

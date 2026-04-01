@@ -8,16 +8,17 @@ import {
   getPictureTagAndCategory,
   deletePicture,
 } from '@/api/pictureController.ts'
-import { editSpace, getAllSpaceLevel, getSpaceVoPage } from '@/api/spaceController.ts'
+import { editSpace, getAllSpaceLevel } from '@/api/spaceController.ts'
 import { formatSize } from '@/utils'
 import PictureList from '@/components/PictureList.vue'
 import { SPACE_LEVEL_MAP } from '@/constants/space.ts'
 import PictureUpload from '@/components/PictureUpload.vue'
 import UrlPictureUpload from '@/components/UrlPictureUpload.vue'
-import { PIC_REVIEW_STATUS_OPTIONS } from '@/constants/picture.ts'
+import { useMySpaceStore } from '@/stores/useMySpaceStore.ts'
+import { DownOutlined } from '@ant-design/icons-vue'
 
 const loginUserStore = useLoginUserStore()
-const space = ref<API.SpaceVO>({})
+const mySpaceStore = useMySpaceStore()
 // 数据
 const dataList = ref([])
 const total = ref(0)
@@ -31,9 +32,13 @@ const categoryOptions = ref<{ value: string; label: string }[]>([])
 const tagOptions = ref<{ value: string; label: string }[]>([])
 const pictureForm = reactive<API.PictureEditDTO>({})
 const activeKey = ref([])
+const dateFilter = ref<string>('')
+// 选中的颜色
+const selectedColor = ref<string>('')
+const selectedColorName = ref<string>('')
 
 // 搜索条件
-const searchParams = reactive<API.PictureQueryDTO>({
+const searchParams = reactive<any>({
   pageNum: 1,
   pageSize: 10,
   sortField: 'createTime',
@@ -42,8 +47,8 @@ const searchParams = reactive<API.PictureQueryDTO>({
 
 // 修改空间的表单
 const editForm = ref({
-  id: space.value.id,
-  spaceName: space.value.spaceName,
+  id: mySpaceStore.mySpace.id,
+  spaceName: mySpaceStore.mySpace.spaceName,
 })
 
 // 分页参数
@@ -53,31 +58,42 @@ const onPageChange = (page, pageSize) => {
   fetchData()
 }
 
+// 颜色选项
+const colorOptions = [
+  { value: '红色', color: '0xff4d4f' },
+  { value: '橙色', color: '0xfa8c16' },
+  { value: '黄色', color: '0xfadb14' },
+  { value: '绿色', color: '0x52c41a' },
+  { value: '青色', color: '0x13c2c2' },
+  { value: '蓝色', color: '0x1890ff' },
+  { value: '紫色', color: '0x722ed1' },
+  { value: '粉色', color: '0xeb2f96' },
+  { value: '棕色', color: '0x8b4513' },
+  { value: '黑色', color: '0x000000' },
+  { value: '灰色', color: '0xd9d9d9' },
+  { value: '白色', color: '0xffffff' },
+]
+
 // 获取数据
 const fetchData = async () => {
   loading.value = true
   const userId = loginUserStore.loginUser.id
   if (!userId) return
-  try {
-    const res = await getSpaceVoPage({
-      userId: userId,
-      pageNum: 1,
-      pageSize: 1,
-    })
-    if (res.data.code === 20000) {
-      if (res.data.data?.records?.length > 0) {
-        space.value = res.data.data.records[0]
-      }
-    } else {
-      message.error('获取空间详情失败，' + res.data.message)
-    }
-  } catch (e: any) {
-    message.error('获取空间详情失败：' + e.message)
-  }
   // 转换搜索参数
+  let startCreateTime: number | undefined
+  const now = new Date()
+  if (dateFilter.value === 'today') {
+    startCreateTime = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  } else if (dateFilter.value === '7days') {
+    startCreateTime = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).getTime()
+  } else if (dateFilter.value === '30days') {
+    startCreateTime = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).getTime()
+  }
+  //转换颜色搜索参数
   const params = {
-    spaceId: space.value.id,
+    spaceId: mySpaceStore.mySpace.id,
     ...searchParams,
+    ...(startCreateTime && { startCreateTime }),
   }
   try {
     const res = await getPictureVoPage(params)
@@ -96,16 +112,15 @@ const fetchData = async () => {
 // 打开编辑模态框
 const openEditModal = () => {
   editForm.value = {
-    id: space.value.id,
-    spaceName: space.value.spaceName,
+    id: editForm.value.id,
+    spaceName: editForm.value.spaceName,
   }
   openEdit.value = true
 }
 
 // 打开上传模态框
 const openUploadModal = async () => {
-  if (!space.value.id) {
-    await fetchData()
+  if (!mySpaceStore.mySpace.id) {
     message.error('空间信息未加载，请稍后再试')
     return
   }
@@ -113,7 +128,7 @@ const openUploadModal = async () => {
   pictureForm.name = ''
   pictureForm.introduction = ''
   pictureForm.category = ''
-  pictureForm.tags = []
+  pictureForm.tags = undefined
   openUpload.value = true
 }
 
@@ -150,7 +165,7 @@ const handleEditSpace = async () => {
   if (res.data.code === 20000) {
     message.success('修改成功')
     // 重新获取空间信息
-    await fetchData()
+    await useMySpaceStore().fetchMySpace()
     openEdit.value = false
   } else {
     message.error('修改失败，' + res.data.message)
@@ -203,14 +218,33 @@ const handleUploadCancel = async () => {
   pictureForm.name = ''
   pictureForm.introduction = ''
   pictureForm.category = ''
-  pictureForm.tags = []
+  pictureForm.tags = undefined
 }
 
 const doSearch = async () => {
-  message.info('正在搜索...')
   // 重置页码
   searchParams.pageNum = 1
   await fetchData()
+}
+
+// 清空搜索条件
+const clearSearch = () => {
+  searchParams.searchText = ''
+  searchParams.category = ''
+  searchParams.tags = []
+  searchParams.picColor = ''
+  dateFilter.value = ''
+  selectedColor.value = ''
+  selectedColorName.value = ''
+  searchParams.pageNum = 1
+  fetchData()
+}
+// 选择颜色
+const selectColor = (colorValue: string, colorColor: string) => {
+  selectedColor.value = colorValue
+  searchParams.picColor = colorColor
+  const color = colorOptions.find((c) => c.value === colorValue)
+  selectedColorName.value = color ? color.value : ''
 }
 
 onMounted(() => {
@@ -225,16 +259,26 @@ onMounted(() => {
     <div v-if="loginUserStore.loginUser.id">
       <!-- 空间信息 -->
       <a-flex justify="space-between">
-        <h2>{{ space.spaceName }}（{{ SPACE_LEVEL_MAP[space.spaceLevel] }}）</h2>
+        <h2>
+          {{ mySpaceStore.mySpace.spaceName }}（{{
+            SPACE_LEVEL_MAP[mySpaceStore.mySpace.spaceLevel]
+          }}）
+        </h2>
         <a-space size="middle">
           <a-button type="primary" @click="openUploadModal"> 添加图片到空间 </a-button>
           <a-button @click="openEditModal"> 修改空间 </a-button>
           <a-tooltip
-            :title="`占用空间 ${formatSize(space.totalSize)} / ${formatSize(space.maxSize)}`"
+            :title="`占用空间 ${formatSize(mySpaceStore.mySpace.totalSize)} / ${formatSize(mySpaceStore.mySpace.maxSize)}`"
           >
             <a-progress
               type="circle"
-              :percent="Number(((space.totalSize * 100) / space.maxSize).toFixed(2))"
+              :percent="
+                Number(
+                  ((mySpaceStore.mySpace.totalSize * 100) / mySpaceStore.mySpace.maxSize).toFixed(
+                    2,
+                  ),
+                )
+              "
               :size="42"
             />
           </a-tooltip>
@@ -272,8 +316,42 @@ onMounted(() => {
                 allowClear
               />
             </a-form-item>
+            <a-form-item label="创建日期">
+              <a-select v-model:value="dateFilter" placeholder="请选择" style="min-width: 120px">
+                <a-select-option value="">全部</a-select-option>
+                <a-select-option value="today">今日</a-select-option>
+                <a-select-option value="7days">最近7天</a-select-option>
+                <a-select-option value="30days">最近一个月</a-select-option>
+              </a-select>
+            </a-form-item>
+
+            <!-- 颜色选择器 -->
+            <a-form-item label="颜色">
+              <a-dropdown :trigger="['click']">
+                <div class="color-selector-trigger">
+                  <span class="selected-color-text">{{ selectedColorName || '全部' }}</span>
+                  <DownOutlined />
+                </div>
+                <template #overlay>
+                  <div class="color-selector-dropdown">
+                    <div class="color-option-text" @click="selectColor('')">全部</div>
+                    <div class="color-grid">
+                      <div
+                        v-for="color in colorOptions"
+                        :key="color.value"
+                        class="color-square"
+                        :style="{ backgroundColor: color.color.replace('0x', '#') }"
+                        :class="{ 'color-square-selected': selectedColor === color.value }"
+                        @click="selectColor(color.value, color.color)"
+                      ></div>
+                    </div>
+                  </div>
+                </template>
+              </a-dropdown>
+            </a-form-item>
             <a-form-item>
-              <a-button type="primary" html-type="submit">搜索</a-button>
+              <a-button type="primary" html-type="submit" style="margin-right: 16px">搜索</a-button>
+              <a-button @click="clearSearch">清空</a-button>
             </a-form-item>
           </a-form>
         </a-collapse-panel>
@@ -286,7 +364,7 @@ onMounted(() => {
           v-model:current="searchParams.pageNum"
           v-model:pageSize="searchParams.pageSize"
           :total="total"
-          :show-total="() => `图片总数 ${total} / ${space.maxCount}`"
+          :show-total="() => `图片总数 ${total} / ${mySpaceStore.mySpace.maxCount}`"
           @change="onPageChange"
         />
       </div>
@@ -298,7 +376,7 @@ onMounted(() => {
           }"
         >
           <template #description>
-            <span> 你还没有创建任何图片，快来创建第一张图片吧！ </span>
+            <span> 没找到您的私有图片，快来创建第一张图片吧！ </span>
           </template>
           <a-button type="primary">添加图片</a-button>
         </a-empty>
@@ -319,8 +397,8 @@ onMounted(() => {
         <a-input v-model:value="editForm.spaceName" />
       </a-form-item>
       <a-typography-paragraph>
-        当前空间等级：{{ SPACE_LEVEL_MAP[space.spaceLevel] }}（ 大小
-        {{ formatSize(space.maxSize) }}， 数量 {{ space.maxCount }}）
+        当前空间等级：{{ SPACE_LEVEL_MAP[mySpaceStore.mySpace.spaceLevel] }}（ 大小
+        {{ formatSize(mySpaceStore.mySpace.maxSize) }}， 数量 {{ mySpaceStore.mySpace.maxCount }}）
       </a-typography-paragraph>
     </a-form>
 
@@ -350,14 +428,14 @@ onMounted(() => {
       <a-tab-pane key="file" tab="文件上传">
         <PictureUpload
           :picture="uploadedPicture"
-          :spaceId="space.id"
+          :spaceId="mySpaceStore.mySpace.id"
           @uploadSuccess="onUploadSuccess"
         />
       </a-tab-pane>
       <a-tab-pane key="url" tab="URL 上传" force-render>
         <UrlPictureUpload
           :picture="uploadedPicture"
-          :spaceId="space.id"
+          :spaceId="mySpaceStore.mySpace.id"
           @uploadSuccess="onUploadSuccess"
         />
       </a-tab-pane>
@@ -400,4 +478,69 @@ onMounted(() => {
   </a-modal>
 </template>
 
-<style scoped></style>
+<style scoped>
+.color-selector-trigger {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border: 1px solid #d9d9d9;
+  border-radius: 2px;
+  min-width: 120px;
+  background: #fff;
+  transition: all 0.3s;
+}
+
+.color-selector-trigger:hover {
+  border-color: #40a9ff;
+  box-shadow: 0 2px 0 rgba(24, 144, 255, 0.2);
+}
+
+.selected-color-text {
+  flex: 1;
+  font-size: 14px;
+}
+
+.color-selector-dropdown {
+  padding: 12px;
+  min-width: 220px;
+  background: #fff;
+}
+
+.color-option-text {
+  font-size: 14px;
+  color: #333;
+  text-align: center;
+}
+
+.color-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+  padding: 8px;
+  background: #fafafa;
+  border-radius: 4px;
+}
+
+.color-square {
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  cursor: pointer;
+  border: 2px solid transparent;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: all 0.2s;
+}
+
+.color-square:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.color-square-selected {
+  border-color: #1890ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.3);
+}
+</style>

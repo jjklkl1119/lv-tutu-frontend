@@ -18,7 +18,7 @@
         <div class="title-bar">
           <router-link to="/">
             <img src="../assets/logo.jpg" alt="logo" class="logo" />
-            <span class="title">驴图图</span>
+            <span class="title">LV图图</span>
           </router-link>
         </div>
       </a-col>

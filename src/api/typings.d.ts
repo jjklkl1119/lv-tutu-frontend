@@ -224,6 +224,7 @@ declare namespace API {
     introduction?: string
     category?: string
     tags?: string
+    picColor?: string
     picSize?: number
     picWidth?: number
     picHeight?: number
@@ -272,6 +273,8 @@ declare namespace API {
     reviewMessage?: string
     reviewerId?: number
     spaceId?: number
+    startCreateTime?: string
+    picColor?: string
   }
 
   type PictureReviewDTO = {
@@ -315,6 +318,7 @@ declare namespace API {
     introduction?: string
     tags?: string[]
     category?: string
+    picColor?: string
     picSize?: number
     picWidth?: number
     picHeight?: number

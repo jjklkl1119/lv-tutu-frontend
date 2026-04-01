@@ -12,6 +12,7 @@ const categoryList = ref<string[]>([])
 const selectedCategory = ref<string>('all')
 const tagList = ref<string[]>([])
 const selectedTagList = ref<string[]>([])
+const selectedDateFilter = ref<string>('')
 
 // 搜索条件
 const searchParams = reactive<API.PictureQueryDTO>({
@@ -32,16 +33,26 @@ const onPageChange = (page: number, pageSize: number) => {
 const fetchData = async () => {
   loading.value = true
   // 转换搜索参数
-  const params = {
+  let startCreateTime: number | undefined
+  const now = new Date()
+  if (selectedDateFilter.value === 'today') {
+    startCreateTime = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  } else if (selectedDateFilter.value === '7days') {
+    startCreateTime = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000).getTime()
+  } else if (selectedDateFilter.value === '30days') {
+    startCreateTime = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).getTime()
+  }
+  const params: any = {
     ...searchParams,
     tags: [],
+    ...(startCreateTime && { startCreateTime }),
   }
   if (selectedCategory.value !== 'all') {
     params.category = selectedCategory.value
   }
   selectedTagList.value.forEach((useTag, index) => {
-    if (useTag) {
-      params.tags.push(tagList.value[index])
+    if (useTag && tagList.value[index] !== undefined) {
+      ;(params.tags as string[]).push(tagList.value[index] as string)
     }
   })
   const res = await getPictureVoPage(params)
@@ -91,11 +102,27 @@ onMounted(() => {
         @search="doSearch"
       />
     </div>
-    <!-- 分类 + 标签 -->
-    <a-tabs v-model:activeKey="selectedCategory" @change="doSearch">
-      <a-tab-pane key="all" tab="全部" />
-      <a-tab-pane v-for="category in categoryList" :key="category" :tab="category" />
-    </a-tabs>
+    <!-- 分类 + 时间 -->
+    <div class="filter-bar">
+      <a-tabs v-model:activeKey="selectedCategory" @change="doSearch">
+        <a-tab-pane key="all" tab="全部" />
+        <a-tab-pane v-for="category in categoryList" :key="category" :tab="category" />
+      </a-tabs>
+      <div class="date-filter">
+        <span style="margin-right: 8px">时间：</span>
+        <a-select
+          v-model:value="selectedDateFilter"
+          placeholder="请选择时间"
+          style="min-width: 120px"
+          @change="doSearch"
+        >
+          <a-select-option value="">全部</a-select-option>
+          <a-select-option value="today">今日</a-select-option>
+          <a-select-option value="7days">最近7天</a-select-option>
+          <a-select-option value="30days">最近一个月</a-select-option>
+        </a-select>
+      </div>
+    </div>
     <div class="tag-bar">
       <span style="margin-right: 8px">标签：</span>
       <a-space :size="[0, 8]" wrap>
@@ -129,5 +156,16 @@ onMounted(() => {
 #homePage .search-bar {
   max-width: 560px;
   margin: 0 auto 16px;
+}
+.filter-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+
+.filter-bar .date-filter {
+  width: 15%; /* 右侧占 15% */
 }
 </style>

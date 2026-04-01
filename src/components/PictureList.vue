@@ -20,7 +20,7 @@ const doClickPicture = (picture) => {
 </script>
 
 <template>
-  <div class="picture-list">
+  <div class="picture-list" id="pictureList">
     <!-- 图片列表 -->
     <a-list
       :grid="{ gutter: 16, xs: 1, sm: 2, md: 3, lg: 4, xl: 5, xxl: 5 }"
@@ -45,9 +45,16 @@ const doClickPicture = (picture) => {
                   <a-tag color="green">
                     {{ picture.category ?? '默认' }}
                   </a-tag>
-                  <a-tag v-for="tag in picture.tags" :key="tag">
+                  <a-tag v-for="tag in picture.tags.slice(0, 4)" :key="tag">
                     {{ tag }}
                   </a-tag>
+                  <a-tooltip
+                    v-if="picture.tags.length > 4"
+                    :title="picture.tags.slice(4).join(', ')"
+                    autoAdjustOverflow
+                  >
+                    ...
+                  </a-tooltip>
                 </a-flex>
               </template>
             </a-card-meta>
@@ -58,5 +65,13 @@ const doClickPicture = (picture) => {
   </div>
 </template>
 
-<style scoped></style>
+<style>
+.ant-tooltip .ant-tooltip-inner {
+  background-color: #ffffff !important; /* 白色背景 */
+  color: #000000 !important; /* 黑色字体 */
+}
 
+.ant-tooltip {
+  --antd-arrow-background-color: #ffffff !important; /* 白色箭头 */
+}
+</style>
