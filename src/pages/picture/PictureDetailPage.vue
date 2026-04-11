@@ -75,6 +75,7 @@ onMounted(() => {
     <a-row :gutter="[16, 16]">
       <!-- 图片展示区 -->
       <a-col :sm="24" :md="16" :xl="18">
+        <a-button style="margin-bottom: 12px;" @click="router.back()"> 返回 </a-button>
         <a-card title="图片预览">
           <a-image
             style="max-height: 600px; object-fit: contain; min-height: 500px"

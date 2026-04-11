@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useLoginUserStore } from '@/stores/useLoginUserStore.ts'
-import { onMounted, reactive, ref } from 'vue'
+import { h, onMounted, reactive, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import {
   getPictureVoPage,
@@ -15,7 +15,14 @@ import { SPACE_LEVEL_MAP } from '@/constants/space.ts'
 import PictureUpload from '@/components/PictureUpload.vue'
 import UrlPictureUpload from '@/components/UrlPictureUpload.vue'
 import { useMySpaceStore } from '@/stores/useMySpaceStore.ts'
-import { DownOutlined } from '@ant-design/icons-vue'
+import {
+  CloudUploadOutlined,
+  DownOutlined,
+  EditOutlined,
+  BarChartOutlined,
+} from '@ant-design/icons-vue'
+import EditPictureByBatchModal from '@/components/EditPictureByBatchModal.vue'
+import router from '@/router'
 
 const loginUserStore = useLoginUserStore()
 const mySpaceStore = useMySpaceStore()
@@ -36,6 +43,8 @@ const dateFilter = ref<string>('')
 // 选中的颜色
 const selectedColor = ref<string>('')
 const selectedColorName = ref<string>('')
+// 分享弹窗引用
+const batchEditPictureModalRef = ref()
 
 // 搜索条件
 const searchParams = reactive<any>({
@@ -247,6 +256,17 @@ const selectColor = (colorValue: string, colorColor: string) => {
   selectedColorName.value = color ? color.value : ''
 }
 
+// 批量编辑成功后，刷新数据
+const onBatchEditPictureSuccess = () => {
+  fetchData()
+}
+
+// 打开批量编辑弹窗
+const doBatchEdit = () => {
+  if (batchEditPictureModalRef.value) {
+    batchEditPictureModalRef.value.openModal()
+  }
+}
 onMounted(() => {
   fetchSpaceLevelList()
   getTagCategoryOptions()
@@ -265,8 +285,19 @@ onMounted(() => {
           }}）
         </h2>
         <a-space size="middle">
-          <a-button type="primary" @click="openUploadModal"> 添加图片到空间 </a-button>
-          <a-button @click="openEditModal"> 修改空间 </a-button>
+          <a-button type="primary" @click="openUploadModal" :icon="h(CloudUploadOutlined)">
+            添加图片到空间
+          </a-button>
+          <a-button
+            type="primary"
+            ghost
+            :icon="h(BarChartOutlined)"
+            @click="router.push(`/space/analyze?spaceId=${mySpaceStore.mySpace.id}`)"
+          >
+            空间分析
+          </a-button>
+
+          <a-button @click="openEditModal" :icon="h(EditOutlined)"> 修改空间 </a-button>
           <a-tooltip
             :title="`占用空间 ${formatSize(mySpaceStore.mySpace.totalSize)} / ${formatSize(mySpaceStore.mySpace.maxSize)}`"
           >
@@ -317,7 +348,7 @@ onMounted(() => {
               />
             </a-form-item>
             <a-form-item label="创建日期">
-              <a-select v-model:value="dateFilter" placeholder="请选择" style="min-width: 120px">
+              <a-select v-model:value="dateFilter" placeholder="请选择" style="min-width: 110px">
                 <a-select-option value="">全部</a-select-option>
                 <a-select-option value="today">今日</a-select-option>
                 <a-select-option value="7days">最近7天</a-select-option>
@@ -350,8 +381,11 @@ onMounted(() => {
               </a-dropdown>
             </a-form-item>
             <a-form-item>
-              <a-button type="primary" html-type="submit" style="margin-right: 16px">搜索</a-button>
-              <a-button @click="clearSearch">清空</a-button>
+              <a-button type="primary" html-type="submit" style="margin-right: 8px">搜索</a-button>
+              <a-button @click="clearSearch" style="margin-right: 8px">清空</a-button>
+              <a-tooltip :title="`可以对筛选结果进行批量编辑哦`">
+                <a-button :icon="h(EditOutlined)" @click="doBatchEdit"> 批量编辑</a-button>
+              </a-tooltip>
             </a-form-item>
           </a-form>
         </a-collapse-panel>
@@ -439,6 +473,9 @@ onMounted(() => {
           @uploadSuccess="onUploadSuccess"
         />
       </a-tab-pane>
+      <a-tab-pane key="ai" tab="AI 生成" force-render>
+        <p>这里是ai生成图片界面</p>
+      </a-tab-pane>
     </a-tabs>
     <a-form
       v-if="uploadedPicture"
@@ -476,6 +513,11 @@ onMounted(() => {
       </a-form-item>
     </a-form>
   </a-modal>
+  <EditPictureByBatchModal
+    ref="batchEditPictureModalRef"
+    :pictureList="dataList"
+    :onSuccess="onBatchEditPictureSuccess"
+  />
 </template>
 
 <style scoped>

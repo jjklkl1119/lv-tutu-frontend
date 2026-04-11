@@ -34,6 +34,21 @@ export async function editPicture(body: API.PictureEditDTO, options?: { [key: st
   })
 }
 
+/** 此处后端没有提供注释 POST /picture/edit/batch */
+export async function editPictureByBatch(
+  body: API.PictureEditByBatchDTO,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseBoolean>('/picture/edit/batch', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
 /** 此处后端没有提供注释 POST /picture/empty */
 export async function deleteAllPictureInSpace(
   body: API.DeleteRequest,
@@ -71,6 +86,36 @@ export async function getPictureVoById(
   options?: { [key: string]: any }
 ) {
   return request<API.BaseResponsePictureVO>('/picture/get/vo', {
+    method: 'GET',
+    params: {
+      ...params,
+    },
+    ...(options || {}),
+  })
+}
+
+/** 此处后端没有提供注释 POST /picture/out_painting/create */
+export async function createAiImageOutPainting(
+  body: API.CreateAiImageOutPaintingDTO,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseCreateImageOutPaintingVO>('/picture/out_painting/create', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    data: body,
+    ...(options || {}),
+  })
+}
+
+/** 此处后端没有提供注释 GET /picture/out_painting/get */
+export async function getAiImageOutPainting(
+  // 叠加生成的Param类型 (非body参数swagger默认没有生成对象)
+  params: API.getAiImageOutPaintingParams,
+  options?: { [key: string]: any }
+) {
+  return request<API.BaseResponseGetImageOutPaintingVO>('/picture/out_painting/get', {
     method: 'GET',
     params: {
       ...params,

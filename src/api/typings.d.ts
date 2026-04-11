@@ -6,6 +6,20 @@ declare namespace API {
     description?: string
   }
 
+  type BaseResponseCreateImageOutPaintingVO = {
+    code?: number
+    data?: CreateImageOutPaintingVO
+    message?: string
+    description?: string
+  }
+
+  type BaseResponseGetImageOutPaintingVO = {
+    code?: number
+    data?: GetImageOutPaintingVO
+    message?: string
+    description?: string
+  }
+
   type BaseResponseInteger = {
     code?: number
     data?: number
@@ -13,9 +27,44 @@ declare namespace API {
     description?: string
   }
 
+  type BaseResponseListSpace = {
+    code?: number
+    data?: Space[]
+    message?: string
+    description?: string
+  }
+
+  type BaseResponseListSpaceCategoryAnalyzeVO = {
+    code?: number
+    data?: SpaceCategoryAnalyzeVO[]
+    message?: string
+    description?: string
+  }
+
   type BaseResponseListSpaceLevelVO = {
     code?: number
     data?: SpaceLevelVO[]
+    message?: string
+    description?: string
+  }
+
+  type BaseResponseListSpacePicSizeAnalyzeVO = {
+    code?: number
+    data?: SpacePicSizeAnalyzeVO[]
+    message?: string
+    description?: string
+  }
+
+  type BaseResponseListSpaceTagsAnalyzeVO = {
+    code?: number
+    data?: SpaceTagsAnalyzeVO[]
+    message?: string
+    description?: string
+  }
+
+  type BaseResponseListSpaceUserAnalyzeVO = {
+    code?: number
+    data?: SpaceUserAnalyzeVO[]
     message?: string
     description?: string
   }
@@ -97,6 +146,13 @@ declare namespace API {
     description?: string
   }
 
+  type BaseResponseSpaceUsageAnalyzeVO = {
+    code?: number
+    data?: SpaceUsageAnalyzeVO
+    message?: string
+    description?: string
+  }
+
   type BaseResponseSpaceVO = {
     code?: number
     data?: SpaceVO
@@ -111,8 +167,32 @@ declare namespace API {
     description?: string
   }
 
+  type CreateAiImageOutPaintingDTO = {
+    pictureId?: number
+    parameters?: Parameters
+  }
+
+  type CreateImageOutPaintingVO = {
+    output?: Output
+    requestId?: string
+    code?: string
+    message?: string
+  }
+
   type DeleteRequest = {
     id?: number
+  }
+
+  type getAiImageOutPaintingParams = {
+    taskId: string
+  }
+
+  type GetImageOutPaintingVO = {
+    requestId?: string
+    output?: Output
+    usage?: Usage
+    code?: string
+    message?: string
   }
 
   type getPictureByIdParams = {
@@ -145,6 +225,11 @@ declare namespace API {
   type OrderItem = {
     column?: string
     asc?: boolean
+  }
+
+  type Output = {
+    taskId?: string
+    taskStatus?: string
   }
 
   type PagePicture = {
@@ -217,6 +302,22 @@ declare namespace API {
     pages?: number
   }
 
+  type Parameters = {
+    angle?: number
+    outputRatio?: string
+    topOffset?: number
+    bottomOffset?: number
+    leftOffset?: number
+    rightOffset?: number
+    bestQuality?: boolean
+    limitImageSize?: boolean
+    addWatermark?: boolean
+    xscale?: number
+    yscale?: number
+    x_scale?: number
+    y_scale?: number
+  }
+
   type Picture = {
     id?: number
     url?: string
@@ -241,6 +342,15 @@ declare namespace API {
     reviewTime?: string
     thumbnailUrl?: string
     compressedUrl?: string
+    spaceId?: number
+  }
+
+  type PictureEditByBatchDTO = {
+    id?: number[]
+    nameRule?: string
+    introduction?: string
+    category?: string
+    tags?: string[]
     spaceId?: number
   }
 
@@ -354,6 +464,18 @@ declare namespace API {
     spaceLevel?: number
   }
 
+  type SpaceCategoryAnalyzeDTO = {
+    spaceId?: number
+    queryPublic?: boolean
+    queryAll?: boolean
+  }
+
+  type SpaceCategoryAnalyzeVO = {
+    category?: string
+    count?: number
+    totalSize?: number
+  }
+
   type SpaceEditDTO = {
     id?: number
     spaceName?: string
@@ -364,6 +486,17 @@ declare namespace API {
     text?: string
     maxCount?: number
     maxSize?: number
+  }
+
+  type SpacePicSizeAnalyzeDTO = {
+    spaceId?: number
+    queryPublic?: boolean
+    queryAll?: boolean
+  }
+
+  type SpacePicSizeAnalyzeVO = {
+    sizeRange?: string
+    count?: number
   }
 
   type SpaceQueryDTO = {
@@ -377,12 +510,55 @@ declare namespace API {
     userId?: number
   }
 
+  type SpaceRankAnalyzeDTO = {
+    topNum?: number
+  }
+
+  type SpaceTagsAnalyzeDTO = {
+    spaceId?: number
+    queryPublic?: boolean
+    queryAll?: boolean
+  }
+
+  type SpaceTagsAnalyzeVO = {
+    tag?: string
+    count?: number
+  }
+
   type SpaceUpdateDTO = {
     id?: number
     spaceName?: string
     spaceLevel?: number
     maxSize?: number
     maxCount?: number
+  }
+
+  type SpaceUsageAnalyzeDTO = {
+    spaceId?: number
+    queryPublic?: boolean
+    queryAll?: boolean
+  }
+
+  type SpaceUsageAnalyzeVO = {
+    usedSize?: number
+    maxSize?: number
+    sizeUsageRatio?: number
+    usedCount?: number
+    maxCount?: number
+    countUsageRatio?: number
+  }
+
+  type SpaceUserAnalyzeDTO = {
+    spaceId?: number
+    queryPublic?: boolean
+    queryAll?: boolean
+    userId?: number
+    timeDimension?: string
+  }
+
+  type SpaceUserAnalyzeVO = {
+    period?: string
+    count?: number
   }
 
   type SpaceVO = {
@@ -406,6 +582,10 @@ declare namespace API {
   type uploadPictureParams = {
     id?: number
     spaceId?: number
+  }
+
+  type Usage = {
+    imageCount?: number
   }
 
   type UserAddDTO = {

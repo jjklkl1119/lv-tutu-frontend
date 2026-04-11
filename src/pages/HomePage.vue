@@ -164,8 +164,11 @@ onMounted(() => {
   margin-bottom: 16px;
 }
 
-
 .filter-bar .date-filter {
   width: 15%; /* 右侧占 15% */
+}
+
+#homePage .ant-tabs {
+  width: 85%; /* 左侧占 85% */
 }
 </style>

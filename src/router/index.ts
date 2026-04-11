@@ -57,8 +57,13 @@ const router = createRouter({
     {
       path: '/my',
       name: '我的空间',
-      component: () => import('@/pages/MySpacePage.vue')
-    }
+      component: () => import('@/pages/MySpacePage.vue'),
+    },
+    {
+      path: '/space/analyze',
+      name: '空间分析',
+      component: () => import('@/pages/analyze/SpaceAnalyzePage.vue'),
+    },
   ],
 })
 

@@ -101,9 +101,10 @@ onMounted(() => {
         />
       </a-form-item>
       <a-form-item>
-        <a-button type="primary" html-type="submit" style="width: 100%" :loading="loading">
+        <a-button type="primary" html-type="submit" style="width: 100%; margin-bottom: 8px;" :loading="loading">
           执行任务
         </a-button>
+        <a-button style="margin-bottom: 12px;width: 100%;" @click="router.back()"> 返回 </a-button>
       </a-form-item>
     </a-form>
   </div>

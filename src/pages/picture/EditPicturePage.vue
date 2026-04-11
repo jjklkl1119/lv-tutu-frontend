@@ -34,7 +34,6 @@ const handleSubmit = async (values: any) => {
   } else {
     message.error('修改失败，' + res.data.message)
   }
-
 }
 
 // 获取老数据
@@ -86,47 +85,60 @@ onMounted(() => {
 
 <template>
   <div id="EditPicturePage">
-    <h2 style="margin-bottom: 16px">修改图片</h2>
-    <PictureUpload :picture="picture" :on-success="onSuccess" />
-    <a-form layout="vertical" :model="pictureForm" @finish="handleSubmit">
-      <a-form-item label="名称" name="name">
-        <a-input v-model:value="pictureForm.name" placeholder="请输入名称" />
-      </a-form-item>
-      <a-form-item label="简介" name="introduction">
-        <a-textarea
-          v-model:value="pictureForm.introduction"
-          placeholder="请输入简介"
-          :auto-size="{ minRows: 1, maxRows: 5 }"
-          allowClear
-        />
-      </a-form-item>
-      <a-form-item label="分类" name="category">
-        <a-auto-complete
-          v-model:value="pictureForm.category"
-          placeholder="请输入分类"
-          allowClear
-          :options="categoryOptions"
-        />
-      </a-form-item>
-      <a-form-item label="标签" name="tags">
-        <a-select
-          v-model:value="pictureForm.tags"
-          mode="tags"
-          placeholder="请输入标签"
-          allowClear
-          :options="tagOptions"
-        />
-      </a-form-item>
-      <a-form-item>
-        <a-button type="primary" html-type="submit" style="width: 100%">修改</a-button>
-      </a-form-item>
-    </a-form>
+    <div class="header-section">
+      <a-button @click="router.back()">返回</a-button>
+    </div>
+    <div class="main-section">
+      <h2>修改图片</h2>
+      <PictureUpload :picture="picture" :on-success="onSuccess" />
+      <a-form layout="vertical" :model="pictureForm" @finish="handleSubmit">
+        <a-form-item label="名称" name="name">
+          <a-input v-model:value="pictureForm.name" placeholder="请输入名称" />
+        </a-form-item>
+        <a-form-item label="简介" name="introduction">
+          <a-textarea
+            v-model:value="pictureForm.introduction"
+            placeholder="请输入简介"
+            :auto-size="{ minRows: 1, maxRows: 5 }"
+            allowClear
+          />
+        </a-form-item>
+        <a-form-item label="分类" name="category">
+          <a-auto-complete
+            v-model:value="pictureForm.category"
+            placeholder="请输入分类"
+            allowClear
+            :options="categoryOptions"
+          />
+        </a-form-item>
+        <a-form-item label="标签" name="tags">
+          <a-select
+            v-model:value="pictureForm.tags"
+            mode="tags"
+            placeholder="请输入标签"
+            allowClear
+            :options="tagOptions"
+          />
+        </a-form-item>
+        <a-form-item>
+          <a-button type="primary" html-type="submit" style="width: 100%">修改</a-button>
+        </a-form-item>
+      </a-form>
+    </div>
   </div>
 </template>
 
 <style scoped>
-#EditPicturePage {
+.main-section {
   max-width: 720px;
   margin: 0 auto;
 }
+
+.header-section {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 auto 16px auto;
+}
+
 </style>

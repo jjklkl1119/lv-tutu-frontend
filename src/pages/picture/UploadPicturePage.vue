@@ -79,6 +79,9 @@ onMounted(() => {
       <a-tab-pane key="url" tab="URL 上传" force-render>
         <UrlPictureUpload :picture="picture" :onSuccess="onSuccess" />
       </a-tab-pane>
+      <a-tab-pane key="ai" tab="AI 生成" force-render>
+        <p>这里是ai生成图片界面</p>
+      </a-tab-pane>
     </a-tabs>
     <a-form v-if="picture" layout="vertical" :model="pictureForm" @finish="handleSubmit">
       <a-form-item label="名称" name="name">

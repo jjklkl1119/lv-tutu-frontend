@@ -7,6 +7,7 @@ import { getSpaceById, getSpacePage, updateSpace } from '@/api/spaceController.t
 import { SPACE_LEVEL_MAP, SPACE_LEVEL_OPTIONS, SPACE_LEVEL_DEFAULTS } from '@/constants/space.ts'
 import { formatSize } from '@/utils'
 import { deleteAllPictureInSpace } from '@/api/pictureController.ts'
+import router from '@/router'
 const columns = [
   {
     title: 'id',
@@ -186,6 +187,14 @@ const maxSizeMB = computed({
   <div id="SpaceManagerPage">
     <a-flex justify="space-between">
       <h2>空间管理</h2>
+      <a-space>
+        <a-button type="primary" ghost @click="router.push(`/space/analyze?queryPublic=1`)">
+          分析公共图库
+        </a-button>
+        <a-button type="primary" ghost @click="router.push(`/space/analyze?queryAll=1`)">
+          分析全空间
+        </a-button>
+      </a-space>
     </a-flex>
     <a-divider style="height: 2px; background-color: #7cb305" />
     <a-form layout="inline" :model="searchParams" @finish="doSearch" class="search-form">
@@ -243,6 +252,9 @@ const maxSizeMB = computed({
         <template v-else-if="column.key === 'action'">
           <a-space wrap>
             <a-button type="link" @click="doEditSpace(record.id)"> 编辑 </a-button>
+            <a-button type="link" @click="router.push(`/space/analyze?spaceId=${record.id}`)">
+              分析
+            </a-button>
             <a-button type="link" danger @click="doDelete(record.id)">清空</a-button>
           </a-space>
         </template>
